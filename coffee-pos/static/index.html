@@ -20,21 +20,28 @@
     </div>
   </header>
 
-  <div id="authScreen">
+    <div id="authScreen">
     <h2>Staff Sign In</h2>
     <p>Demo logins: <strong>manager / demo123</strong> or <strong>cashier / demo123</strong></p>
     <input id="username" type="text" placeholder="Username" />
     <input id="password" type="password" placeholder="Password" />
-    <select id="roleSelect">
-      <option value="cashier">Role: Cashier (POS Access)</option>
-      <option value="manager">Role: Manager (POS + Inventory Admin)</option>
-    </select>
-    <div>
-      <button onclick="handleAuth('/login')">Login</button>
-      <button onclick="handleAuth('/register')">Quick Register</button>
+    <button style="width:100%;" onclick="handleAuth('/login')">Login</button>
+
+    <div style="margin-top:0.85rem; text-align:center;">
+      <a href="#" onclick="document.getElementById('registerBox').classList.toggle('hidden'); return false;" style="font-size:0.82rem; color:#92400e; font-weight:700; text-decoration:none;">+ Need a new staff account?</a>
+      <div id="registerBox" class="hidden" style="margin-top:0.6rem; text-align:left; background:#fffbeb; border:1px solid #fcd34d; padding:0.75rem; border-radius:8px;">
+        <label style="font-size:0.75rem; font-weight:700; color:#92400e;">Select Role for New Account</label>
+        <select id="roleSelect" style="margin-top:0.25rem; margin-bottom:0.5rem;">
+          <option value="cashier">Cashier (POS Access)</option>
+          <option value="manager">Manager (POS + Inventory Admin)</option>
+        </select>
+        <button style="width:100%; background:#292524;" onclick="handleAuth('/register')">Create Staff Account</button>
+      </div>
     </div>
+
     <p id="authMsg" style="color:#dc2626; margin-top:0.75rem;"></p>
   </div>
+
 
   <main id="posScreen" class="hidden">
     <!-- Left Column: Tabs, Recommendations & Menu -->
