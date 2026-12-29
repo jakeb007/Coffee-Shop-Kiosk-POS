@@ -2,7 +2,7 @@
 
 A full-stack Point-of-Sale (POS), inventory management, and customer loyalty platform built with **FastAPI**, **PostgreSQL**, **SQLAlchemy**, and **Vanilla JS**, deployed live on **Render**.
 
-🔗 **Live Demo:** `https://YOUR_RENDER_https://onrender.com`  
+🔗 **Live Demo:** `https://coffee-shop-kiosk-pos.onrender.com/`  
 *(Note: Hosted on Render's free tier—initial wake-up may take ~20–30 seconds after inactivity.)*
 
 ### 🔑 Demo Credentials
