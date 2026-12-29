@@ -1,0 +1,54 @@
+* { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
+body { background: #f5f5f4; color: #292524; min-height: 100vh; }
+.hidden { display: none !important; }
+
+/* Header */
+header { background: #3e1f0d; color: #fef3c7; padding: 1rem 2rem; display: flex; justify-content: space-between; align-items: center; box-shadow: 0 2px 8px rgba(0,0,0,0.15); }
+header h1 { font-size: 1.35rem; font-weight: 700; display: inline; margin-left: 0.5rem; }
+#roleBadge { background: #b45309; padding: 0.25rem 0.6rem; border-radius: 6px; font-size: 0.75rem; text-transform: uppercase; font-weight: 700; margin-left: 0.5rem; }
+header button { background: #d97706; color: white; border: none; padding: 0.5rem 1rem; border-radius: 8px; cursor: pointer; font-weight: 600; margin-left: 0.5rem; }
+#logoutBtn { background: transparent; text-decoration: underline; color: #fde68a; }
+
+/* Login Card */
+#authScreen { max-width: 400px; margin: 4rem auto; background: white; padding: 2rem; border-radius: 16px; box-shadow: 0 10px 25px rgba(0,0,0,0.08); }
+#authScreen h2 { text-align: center; margin-bottom: 0.25rem; }
+#authScreen p { text-align: center; color: #78716c; font-size: 0.9rem; margin-bottom: 1.5rem; }
+input, select { width: 100%; padding: 0.65rem; margin-bottom: 0.75rem; border: 1px solid #d6d3d1; border-radius: 8px; font-size: 0.9rem; }
+#authScreen button { width: 48%; padding: 0.75rem; border: none; border-radius: 8px; font-weight: 700; cursor: pointer; background: #451a03; color: white; }
+#authScreen button:last-child { background: #e7e5e4; color: #292524; float: right; }
+
+/* POS Layout */
+#posScreen { max-width: 1280px; margin: 1.5rem auto; padding: 0 1.5rem; display: grid; grid-template-columns: 1.8fr 1.2fr; gap: 1.5rem; align-items: start; }
+.panel { background: white; padding: 1.5rem; border-radius: 16px; box-shadow: 0 4px 12px rgba(0,0,0,0.05); }
+
+/* Tabs & Pill Buttons */
+.tabs { display: flex; flex-wrap: wrap; gap: 0.5rem; margin: 1rem 0; }
+.tab-btn { background: #f5f5f4; border: 1px solid #e7e5e4; padding: 0.45rem 0.9rem; border-radius: 99px; font-size: 0.85rem; font-weight: 600; cursor: pointer; color: #57534e; }
+.tab-btn.active { background: #451a03; color: #fef3c7; border-color: #451a03; }
+.refresh-btn { background: #fffbeb; color: #92400e; border: 1px solid #fcd34d; padding: 0.4rem 0.85rem; border-radius: 99px; font-size: 0.8rem; font-weight: 700; cursor: pointer; }
+.refresh-btn:hover { background: #fef3c7; }
+
+/* Menu Cards */
+#menuGrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(175px, 1fr)); gap: 1rem; margin-top: 0.75rem; }
+.menu-card { background: #fafaf9; border: 1px solid #e7e5e4; border-radius: 12px; padding: 1rem; text-align: left; cursor: pointer; transition: 0.15s; display: flex; flex-direction: column; justify-content: space-between; }
+.menu-card:hover { border-color: #92400e; background: #fffbeb; transform: translateY(-2px); }
+.restock-btn { margin-top: 0.6rem; background: #e7e5e4; border: none; padding: 0.25rem 0.5rem; border-radius: 6px; font-size: 0.72rem; font-weight: 700; cursor: pointer; color: #292524; }
+.restock-btn:hover { background: #d6d3d1; }
+
+/* Cart & Loyalty */
+.cart-row { display: flex; justify-content: space-between; align-items: center; background: #fafaf9; border: 1px solid #e7e5e4; padding: 0.65rem 0.85rem; border-radius: 10px; margin-bottom: 0.5rem; }
+#recBox { background: #fffbeb; border: 1px solid #fcd34d; padding: 0.9rem; border-radius: 12px; margin-bottom: 1rem; }
+#recList button { background: white; border: 1px solid #f59e0b; padding: 0.35rem 0.75rem; border-radius: 99px; font-size: 0.8rem; font-weight: 600; cursor: pointer; margin: 0.25rem; }
+
+/* Loyalty Box */
+#custInfo { background: #ecfdf5; border: 1px solid #a7f3d0; padding: 0.85rem; border-radius: 10px; font-size: 0.82rem; color: #065f46; margin-bottom: 0.75rem; }
+.receipt-row { display: flex; justify-content: space-between; align-items: center; background: white; padding: 0.45rem 0.6rem; border-radius: 6px; margin-top: 0.4rem; border: 1px solid #d1fae5; }
+.reorder-btn { background: #059669; color: white; border: none; padding: 0.25rem 0.55rem; border-radius: 6px; font-size: 0.75rem; font-weight: 700; cursor: pointer; white-space: nowrap; margin-left: 0.5rem; }
+.reorder-btn:hover { background: #047857; }
+.close-lookup-btn { background: #d1fae5; color: #065f46; border: none; padding: 0.2rem 0.5rem; border-radius: 6px; font-size: 0.75rem; font-weight: 700; cursor: pointer; }
+
+.checkout-btn { width: 100%; background: #047857; color: white; border: none; padding: 0.95rem; border-radius: 10px; font-size: 1rem; font-weight: 700; cursor: pointer; margin-top: 1rem; }
+.checkout-btn:hover { background: #065f46; }
+#receiptBox { background: #1c1917; color: #34d399; font-family: monospace; padding: 1rem; border-radius: 10px; margin-top: 1rem; font-size: 0.82rem; line-height: 1.4; }
+#managerModal { position: fixed; inset: 0; background: rgba(0,0,0,0.5); display: flex; align-items: center; justify-content: center; }
+#managerModal > div { background: white; padding: 1.5rem; border-radius: 16px; width: 350px; }

@@ -1,0 +1,404 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BrewSync POS & Loyalty</title>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+
+  <header>
+    <div>
+      <span style="font-size:1.5rem;">☕</span>
+      <h1>BrewSync POS</h1>
+      <span id="roleBadge" class="hidden"></span>
+    </div>
+    <div>
+      <button id="managerBtn" onclick="toggleManagerModal()" class="hidden">+ Add Menu Item</button>
+      <button id="logoutBtn" onclick="logout()" class="hidden">Logout</button>
+    </div>
+  </header>
+
+  <div id="authScreen">
+    <h2>Staff Sign In</h2>
+    <p>Demo logins: <strong>manager / demo123</strong> or <strong>cashier / demo123</strong></p>
+    <input id="username" type="text" placeholder="Username" />
+    <input id="password" type="password" placeholder="Password" />
+    <select id="roleSelect">
+      <option value="cashier">Role: Cashier (POS Access)</option>
+      <option value="manager">Role: Manager (POS + Inventory Admin)</option>
+    </select>
+    <div>
+      <button onclick="handleAuth('/login')">Login</button>
+      <button onclick="handleAuth('/register')">Quick Register</button>
+    </div>
+    <p id="authMsg" style="color:#dc2626; margin-top:0.75rem;"></p>
+  </div>
+
+  <main id="posScreen" class="hidden">
+    <!-- Left Column: Tabs, Recommendations & Menu -->
+    <div class="panel">
+      <div id="recBox" class="hidden">
+        <p style="font-size:0.75rem; font-weight:700; color:#92400e; margin-bottom:0.4rem;">✨ FREQUENTLY BOUGHT TOGETHER</p>
+        <div id="recList"></div>
+      </div>
+
+      <div style="display:flex; justify-content:space-between; align-items:center;">
+        <h2>Menu & Recommendations</h2>
+        <button class="refresh-btn" onclick="loadMenu()">↻ Refresh Stock</button>
+        <button id="restockAllBtn" class="refresh-btn hidden" onclick="restockAll()" style="background:#dcfce7; color:#166534; border-color:#86efac; margin-left:0.4rem;">+ Restock All (20)</button>
+
+      </div>
+
+      <!-- Category & Popular Tabs -->
+      <div class="tabs" id="categoryTabs">
+        <button class="tab-btn active" onclick="setTab('Popular', this)">🔥 Popular Picks</button>
+        <button class="tab-btn" onclick="setTab('All', this)">All Items</button>
+        <button class="tab-btn" onclick="setTab('Coffee', this)">Coffee</button>
+        <button class="tab-btn" onclick="setTab('Tea', this)">Tea</button>
+        <button class="tab-btn" onclick="setTab('Bakery', this)">Bakery</button>
+        <button class="tab-btn" onclick="setTab('Food', this)">Food</button>
+      </div>
+
+      <div id="menuGrid"></div>
+    </div>
+
+    <!-- Right Column: Clear Cart + Loyalty Lookup & 1-Click Reorder -->
+    <div class="panel">
+      <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid #e7e5e4; padding-bottom:0.75rem; margin-bottom:1rem;">
+        <h2>Current Order (<span id="cartCount">0</span>)</h2>
+        <button onclick="clearCart()" style="background:none; border:none; color:#dc2626; font-size:0.8rem; font-weight:700; cursor:pointer;">Clear Cart</button>
+      </div>
+
+      <div id="cartList" style="min-height:90px;"></div>
+
+      <div style="border-top:1px solid #e7e5e4; padding-top:1rem; margin-top:1rem;">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.5rem;">
+          <label style="font-size:0.75rem; font-weight:700; color:#57534e; text-transform:uppercase;">Loyalty Program</label>
+          <div>
+            <button onclick="toggleEnrollBox()" style="background:#fef3c7; color:#92400e; border:1px solid #fcd34d; padding:0.2rem 0.55rem; border-radius:6px; font-size:0.75rem; font-weight:700; cursor:pointer;">+ New Member</button>
+            <button id="clearLookupBtn" onclick="clearLookup()" class="close-lookup-btn hidden">✕ Clear</button>
+          </div>
+        </div>
+
+        <div style="display:flex; gap:0.5rem;">
+          <input id="custPhone" type="text" placeholder="Member Phone (e.g. 555-1000)" style="margin-bottom:0.5rem;" />
+          <button onclick="lookupCustomer()" style="background:#292524; color:white; border:none; padding:0 1rem; border-radius:8px; height:38px; font-weight:700; cursor:pointer;">Lookup</button>
+        </div>
+
+        <div id="enrollBox" class="hidden" style="background:#fffbeb; border:1px solid #fcd34d; padding:0.75rem; border-radius:10px; margin-bottom:0.6rem;">
+          <div style="font-size:0.78rem; font-weight:700; color:#92400e; margin-bottom:0.4rem;">Enroll New Loyalty Member</div>
+          <input id="newCustName" type="text" placeholder="Full Name (e.g. Jordan Lee)" style="margin-bottom:0.4rem;" />
+          <input id="newCustPhone" type="text" placeholder="Phone Number (e.g. 555-2026)" style="margin-bottom:0.4rem;" />
+          <button onclick="enrollNewMember()" style="width:100%; background:#92400e; color:white; border:none; padding:0.45rem; border-radius:8px; font-weight:700; font-size:0.82rem; cursor:pointer;">Create Member Profile</button>
+        </div>
+
+        <div id="custInfo" class="hidden"></div>
+
+        <label id="redeemRow" class="hidden" style="display:flex; align-items:center; gap:0.5rem; font-size:0.86rem; cursor:pointer; margin-top:0.5rem;">
+          <input id="redeemCheck" type="checkbox" style="width:auto; margin:0;" />
+          <span id="redeemLabel">Redeem 50 pts for <strong>$5.00 off</strong></span>
+        </label>
+      </div>
+
+
+      <div style="border-top:1px solid #e7e5e4; padding-top:1rem; margin-top:1rem;">
+        <div style="display:flex; justify-content:space-between; font-size:1.2rem; font-weight:800;">
+          <span>Subtotal</span>
+          <span id="subtotalDisplay">$0.00</span>
+        </div>
+        <button class="checkout-btn" onclick="submitCheckout()">Complete Checkout</button>
+        <div id="receiptBox" class="hidden"></div>
+      </div>
+    </div>
+  </main>
+
+  <div id="managerModal" class="hidden">
+    <div>
+      <h3 style="margin-bottom:1rem;">Add Menu Item (Manager)</h3>
+      <input id="itemName" type="text" placeholder="Item Name" />
+      <input id="itemCat" type="text" placeholder="Category (Coffee / Tea / Bakery / Food)" />
+      <input id="itemPrice" type="number" step="0.01" placeholder="Price" />
+      <input id="itemStock" type="number" placeholder="Initial Stock" />
+      <div style="display:flex; justify-content:flex-end; gap:0.5rem;">
+        <button onclick="toggleManagerModal()" style="padding:0.5rem 1rem; border:none; border-radius:8px; cursor:pointer;">Cancel</button>
+        <button onclick="createMenuItem()" style="background:#92400e; color:white; padding:0.5rem 1rem; border:none; border-radius:8px; font-weight:700; cursor:pointer;">Save</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    let token = localStorage.getItem("pos_token") || "";
+    let role = localStorage.getItem("pos_role") || "";
+    let menu = [];
+    let popular = [];
+    let currentTab = "Popular";
+    let cart = {};
+
+    if (token) showPOS();
+
+    async function handleAuth(endpoint) {
+      const username = document.getElementById("username").value;
+      const password = document.getElementById("password").value;
+      const selectedRole = document.getElementById("roleSelect").value;
+      const msg = document.getElementById("authMsg");
+      msg.textContent = "";
+
+      if (endpoint === "/register") {
+        const res = await fetch("/register", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ username, password, role: selectedRole })
+        });
+        const data = await res.json();
+        if (!res.ok) return (msg.textContent = data.detail);
+        msg.style.color = "#047857";
+        msg.textContent = "Registered! Now click Login.";
+        return;
+      }
+
+      const form = new URLSearchParams({ username, password });
+      const res = await fetch("/login", { method: "POST", body: form });
+      const data = await res.json();
+      if (!res.ok) return (msg.textContent = data.detail);
+
+      token = data.access_token;
+      role = data.role;
+      localStorage.setItem("pos_token", token);
+      localStorage.setItem("pos_role", role);
+      showPOS();
+    }
+
+    function showPOS() {
+      document.getElementById("authScreen").classList.add("hidden");
+      document.getElementById("posScreen").classList.remove("hidden");
+      document.getElementById("logoutBtn").classList.remove("hidden");
+      const badge = document.getElementById("roleBadge");
+      badge.textContent = role;
+      badge.classList.remove("hidden");
+      if (role === "manager") document.getElementById("managerBtn").classList.remove("hidden");
+      if (role === "manager") document.getElementById("restockAllBtn").classList.remove("hidden");
+      renderCart();
+      loadMenu();
+    }
+
+    function logout() { localStorage.clear(); location.reload(); }
+
+    async function loadMenu() {
+      const [menuRes, popRes] = await Promise.all([fetch("/menu"), fetch("/popular")]);
+      menu = await menuRes.json();
+      popular = await popRes.json();
+      renderMenuGrid();
+    }
+
+    function setTab(tabName, btnEl) {
+      currentTab = tabName;
+      document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+      btnEl.classList.add("active");
+      renderMenuGrid();
+    }
+
+    function renderMenuGrid() {
+      const grid = document.getElementById("menuGrid");
+      const list = currentTab === "Popular" ? popular : currentTab === "All" ? menu : menu.filter(m => m.category === currentTab);
+
+      grid.innerHTML = list.map(item => `
+        <div class="menu-card" onclick="addToCart(${item.id})" style="${item.stock <= 0 ? 'opacity:0.45;' : ''}">
+          <div>
+            <div style="font-size:0.72rem; color:#78716c; font-weight:700; text-transform:uppercase;">
+              ${item.category} ${item.sold ? `• 🔥 ${item.sold} sold` : ""}
+            </div>
+            <div style="font-weight:700; margin-top:0.25rem;">${item.name}</div>
+          </div>
+          <div>
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-top:0.75rem;">
+              <span style="font-weight:800; color:#92400e;">$${item.price.toFixed(2)}</span>
+              <span style="font-size:0.75rem; padding:0.15rem 0.5rem; border-radius:99px; background:${item.stock <= 3 ? '#fee2e2; color:#b91c1c; font-weight:700;' : '#f5f5f4; color:#57534e;'}">
+                ${item.stock} left
+              </span>
+            </div>
+            ${role === "manager" ? `<button class="restock-btn" onclick="event.stopPropagation(); restockItem(${item.id})">+ Restock 10</button>` : ""}
+          </div>
+        </div>
+      `).join("");
+    }
+
+    async function restockItem(id) {
+      await fetch(`/menu/${id}/restock`, { method: "POST", headers: { "Authorization": `Bearer ${token}` } });
+      loadMenu();
+    }
+
+    async function addToCart(id, qtyToAdd = 1) {
+      const item = menu.find(m => m.id === id);
+      if (!item || item.stock <= 0) return;
+      if (!cart[id]) cart[id] = { item, qty: 0 };
+      cart[id].qty = Math.min(item.stock, cart[id].qty + qtyToAdd);
+      renderCart();
+            const res = await fetch(`/recommendations/${id}`);
+      const recs = await res.json();
+      const recBox = document.getElementById("recBox");
+      if (recs.length > 0) {
+        recBox.classList.remove("hidden");
+        document.getElementById("recList").innerHTML = recs.map(r => `<button onclick="addToCart(${r.id})">+ ${r.name} ($${r.price.toFixed(2)})</button>`).join("");
+      }
+    }
+
+    function reorderPastOrder(rawItems) {
+      rawItems.forEach(entry => addToCart(entry.id, entry.qty));
+    }
+
+    function removeFromCart(id) { delete cart[id]; renderCart(); }
+    function clearCart() { cart = {}; renderCart(); }
+
+    function renderCart() {
+      const list = document.getElementById("cartList");
+      const entries = Object.values(cart);
+      const totalItems = entries.reduce((sum, e) => sum + e.qty, 0);
+      document.getElementById("cartCount").textContent = totalItems;
+
+      if (entries.length === 0) {
+        list.innerHTML = '<p style="color:#a8a29e; font-style:italic;">Cart is empty — tap items on the left to add.</p>';
+        document.getElementById("subtotalDisplay").textContent = "$0.00";
+        return;
+      }
+      let sub = 0;
+      list.innerHTML = entries.map(({ item, qty }) => {
+        sub += item.price * qty;
+        return `<div class="cart-row"><div><strong>${qty}x ${item.name}</strong><span style="font-size:0.78rem; color:#78716c; display:block;">$${(item.price * qty).toFixed(2)}</span></div><button onclick="removeFromCart(${item.id})" style="background:none; border:none; color:#dc2626; font-weight:800; cursor:pointer; font-size:0.95rem;">✕</button></div>`;
+      }).join("");
+      document.getElementById("subtotalDisplay").textContent = `$${sub.toFixed(2)}`;
+    }
+
+        function toggleEnrollBox() {
+      document.getElementById("enrollBox").classList.toggle("hidden");
+    }
+
+    async function enrollNewMember() {
+      const name = document.getElementById("newCustName").value.trim();
+      const phone = document.getElementById("newCustPhone").value.trim();
+      if (!name || !phone) return alert("Enter both name and phone number!");
+
+      const res = await fetch("/customers", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ name, phone })
+      });
+      const data = await res.json();
+      if (!res.ok) return alert(data.detail);
+
+      document.getElementById("enrollBox").classList.add("hidden");
+      document.getElementById("newCustName").value = "";
+      document.getElementById("newCustPhone").value = "";
+      document.getElementById("custPhone").value = phone;
+      lookupCustomer();
+    }
+
+    async function lookupCustomer() {
+      const phone = document.getElementById("custPhone").value.trim();
+      const box = document.getElementById("custInfo");
+      const closeBtn = document.getElementById("clearLookupBtn");
+      const redeemRow = document.getElementById("redeemRow");
+      const redeemCheck = document.getElementById("redeemCheck");
+      if (!phone) return;
+
+      const res = await fetch(`/customers/${phone}`);
+      box.classList.remove("hidden");
+      closeBtn.classList.remove("hidden");
+
+      if (!res.ok) {
+        redeemRow.classList.add("hidden");
+        box.innerHTML = 'Not found. Click <strong>+ New Member</strong> above to sign them up!';
+        return;
+      }
+      const data = await res.json();
+      redeemRow.classList.remove("hidden");
+      redeemCheck.checked = false;
+      redeemCheck.disabled = data.points < 50;
+      document.getElementById("redeemLabel").innerHTML = data.points >= 50
+        ? `Redeem 50 pts for <strong>$5.00 off</strong> (✅ ${data.points} pts available)`
+        : `Redeem 50 pts for $5.00 off (${data.points}/50 pts — need ${50 - data.points} more)`;
+
+      const pastHtml = data.receipts.map(r => `<div class="receipt-row"><div><strong>#${r.order_id}</strong> (${r.date}) — $${r.total.toFixed(2)}<br/><span style="color:#57534e; font-size:0.75rem;">${r.items.join(", ")}</span></div><button class="reorder-btn" onclick='reorderPastOrder(${JSON.stringify(r.raw_items)})'>+ Reorder</button></div>`).join("");
+
+      box.innerHTML = `<div style="font-weight:800; margin-bottom:0.25rem;">⭐ ${data.name} — ${data.points} pts</div>${pastHtml || "<div>No prior orders yet.</div>"}`;
+    }
+
+    function clearLookup() {
+      document.getElementById("custPhone").value = "";
+      document.getElementById("custInfo").classList.add("hidden");
+      document.getElementById("clearLookupBtn").classList.add("hidden");
+      document.getElementById("redeemRow").classList.add("hidden");
+      document.getElementById("redeemCheck").checked = false;
+    }
+
+
+    async function submitCheckout() {
+      const items = Object.values(cart).map(({ item, qty }) => ({ menu_item_id: item.id, quantity: qty }));
+      if (items.length === 0) return alert("Cart is empty!");
+
+      const phone = document.getElementById("custPhone").value.trim() || null;
+      const payload = {
+        items,
+        customer_phone: phone,
+        redeem_points: document.getElementById("redeemCheck").checked
+      };
+
+      const res = await fetch("/checkout", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "Authorization": `Bearer ${token}` },
+        body: JSON.stringify(payload)
+      });
+      const data = await res.json();
+      const receipt = document.getElementById("receiptBox");
+      receipt.classList.remove("hidden");
+
+      if (!res.ok) {
+        receipt.style.background = "#450a0a";
+        receipt.style.color = "#fca5a5";
+        receipt.textContent = `ERROR: ${data.detail}`;
+        loadMenu();
+        return;
+      }
+
+      receipt.style.background = "#1c1917";
+      receipt.style.color = "#34d399";
+      receipt.innerHTML = `<div>RECEIPT #${data.order_id} — PAID</div><div>Subtotal: $${data.subtotal.toFixed(2)} | Discount: -$${data.discount_applied.toFixed(2)}</div><div style="color:white; font-weight:bold;">Total Paid: $${data.total_paid.toFixed(2)}</div>${data.customer_points_balance !== null ? `<div>Updated Points Balance: ${data.customer_points_balance} pts</div>` : ""}`;
+      cart = {};
+      document.getElementById("redeemCheck").checked = false;
+      renderCart();
+      loadMenu();
+      if (phone) lookupCustomer();
+    }
+
+    function toggleManagerModal() { document.getElementById("managerModal").classList.toggle("hidden"); }
+
+    async function createMenuItem() {
+      const payload = {
+        name: document.getElementById("itemName").value,
+        category: document.getElementById("itemCat").value,
+        price: parseFloat(document.getElementById("itemPrice").value),
+        stock: parseInt(document.getElementById("itemStock").value)
+      };
+      const res = await fetch("/menu", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "Authorization": `Bearer ${token}` },
+        body: JSON.stringify(payload)
+      });
+      if (res.ok) { toggleManagerModal(); loadMenu(); }
+      else { alert("Failed to add item (Manager role required)"); }
+    }
+    async function restockAll() {
+  const res = await fetch("/menu/restock-all", {
+    method: "POST",
+    headers: { "Authorization": `Bearer ${token}` }
+  });
+  if (res.ok) loadMenu();
+  else alert("Manager access required");
+    }
+
+  </script>
+</body>
+</html>
+
+
